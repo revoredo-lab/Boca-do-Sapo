@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Altar Virtual - Acenda sua Vela</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        h1 { color: #f1f5f9; margin-bottom: 10px; }
+        p { color: #94a3b8; margin-bottom: 30px; }
+
+        .seletor-cores {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        .botao-vela {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .botao-vela:hover { transform: scale(1.2); }
+
+        /* Cores das Velas */
+        .branca { background: #ffffff; }
+        .azul { background: #3b82f6; }
+        .amarela { background: #facc15; }
+        .verde { background: #4ade80; }
+        .rosa { background: #f472b6; }
+        .lilas { background: #a855f7; }
+        .verde-escuro { background: #166534; }
+        .preta { background: #000000; }
+        .colorida { background: linear-gradient(45deg, red, orange, yellow, green, blue, indigo, violet); }
+
+        .form-pedido {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        input, textarea {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: white;
+        }
+
+        button#acender {
+            background: #eab308;
+            color: #000;
+            font-weight: bold;
+            border: none;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .altar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+            width: 100%;
+        }
+
+        .vela-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 120px;
+            animation: fadeIn 1s ease;
+        }
+
+        /* Desenho da Vela */
+        .chama {
+            width: 12px;
+            height: 20px;
+            background: #ff9800;
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 15px #ff9800, 0 0 25px #facc15;
+            animation: queimar 0.1s infinite alternate;
+            margin-bottom: 2px;
+        }
+
+        .corpo-vela {
+            width: 30px;
+            height: 80px;
+            border-radius: 4px 4px 2px 2px;
+            position: relative;
+        }
+
+        .pedido-texto {
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 10px;
+            color: #cbd5e1;
+            font-style: italic;
+            word-break: break-word;
+        }
+
+        @keyframes queimar {
+            from { transform: scale(1); opacity: 0.9; }
+            to { transform: scale(1.1) rotate(2deg); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🕯️ Altar de Luz Virtual</h1>
+    <p>Escolha uma cor, escreva sua intenção e acenda uma vela.</p>
+
+    <div class="seletor-cores" id="seletor">
+        <div class="botao-vela branca" onclick="selecionarCor('#ffffff', 'Branca')" title="Branca"></div>
+        <div class="botao-vela azul" onclick="selecionarCor('#3b82f6', 'Azul')" title="Azul"></div>
+        <div class="botao-vela amarela" onclick="selecionarCor('#facc15', 'Amarela')" title="Amarela"></div>
+        <div class="botao-vela verde" onclick="selecionarCor('#4ade80', 'Verde')" title="Verde"></div>
+        <div class="botao-vela rosa" onclick="selecionarCor('#f472b6', 'Rosa')" title="Rosa"></div>
+        <div class="botao-vela lilas" onclick="selecionarCor('#a855f7', 'Lilás')" title="Lilás"></div>
+        <div class="botao-vela verde-escuro" onclick="selecionarCor('#166534', 'Verde Escuro')" title="Verde Escuro"></div>
+        <div class="botao-vela preta" onclick="selecionarCor('#000000', 'Preta')" title="Preta"></div>
+        <div class="botao-vela colorida" onclick="selecionarCor('linear-gradient(to bottom, red, yellow, blue)', 'Colorida')" title="Colorida"></div>
+    </div>
+
+    <div class="form-pedido">
+        <span id="cor-selecionada">Cor selecionada: <b>Branca</b></span>
+        <input type="text" id="nome" placeholder="Seu nome (opcional)">
+        <textarea id="pedido" placeholder="Escreva sua intenção ou pedido aqui..."></textarea>
+        <button id="acender" onclick="acenderVela()">Acender Vela</button>
+    </div>
+
+    <div class="altar" id="altar">
+        </div>
+
+    <script>
+        let corAtual = '#ffffff';
+        let nomeCorAtual = 'Branca';
+
+        function selecionarCor(hex, nome) {
+            corAtual = hex;
+            nomeCorAtual = nome;
+            document.getElementById('cor-selecionada').innerHTML = `Cor selecionada: <b>${nome}</b>`;
+        }
+
+        function acenderVela() {
+            const nome = document.getElementById('nome').value || "Anônimo";
+            const pedido = document.getElementById('pedido').value;
+            const altar = document.getElementById('altar');
+
+            // Criar estrutura da vela
+            const container = document.createElement('div');
+            container.className = 'vela-container';
+
+            const chama = document.createElement('div');
+            chama.className = 'chama';
+
+            const corpo = document.createElement('div');
+            corpo.className = 'corpo-vela';
+            corpo.style.background = corAtual;
+
+            const texto = document.createElement('div');
+            texto.className = 'pedido-texto';
+            texto.innerHTML = `<strong>${nome}</strong><br>${pedido}`;
+
+            // Montar
+            container.appendChild(chama);
+            container.appendChild(corpo);
+            container.appendChild(texto);
+            altar.appendChild(container);
+
+            // Limpar campos
+            document.getElementById('pedido').value = "";
+        }
+    </script>
+
+</body>
+</html>
